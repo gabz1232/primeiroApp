@@ -17,16 +17,18 @@ import { useState } from "react";
 // cada um representa um tipo de elementos na tela (caixa, texto, entradas, etc..)
  
 import {
-  Alert,
   Button,
   StatusBar, // Barra de status do sistema (hora, bateria); podendo ajustar o estilo
   StyleSheet, // API para criar estilo de forma otimizada e tipada
   Text,
   TextInput, // Campo onde usuario digita
   TouchableOpacity, // Area tocavel com feedback visual (opacidade ao tocar)
-  View, // Container generico - equivale <div> na web, agrupa o layout
+  View // Container generico - equivale <div> na web, agrupa o layout
 } from 'react-native';
  
+// Importamos a segunda tela criada em arquivo separado
+import SegundaTela from './SegundaTela';
+
 /**
  * Componente funcional App: é uma função que retorna o que deve aparecer na tela.
  * Em React Native, a árvore de componeres começa normalmente nesse arquivo
@@ -40,6 +42,12 @@ function App() {
  
   // Função chamada sempre que o usuário altera o texto no TextInput.
   // o parámetro "texto" é conteudo atual do campo após a digitação.
+
+  // Estado que representa qual tela está ativa.
+  // "home" = primeira tela (este conteúdo).
+  // "segunda" = componente SegundaTela
+
+const [telaAtual, setTelaAtual] = useState<'home' | 'segunda'>('home');
  
   const aoDigitarNome = (texto: string) => {
     // Atualiza o estado; a interface mostrara "Olá,..." com novo valor.
@@ -47,9 +55,29 @@ function App() {
   };
   // Função do botão extra: zera o nome e o campo volta a ser vazio (string vazia)
   const limparNome = () => {
- 
+    setNome('');
   };
- 
+ // Função que 'navega' para a segunda tela.
+ // Aqui, navegar significa apenas mudar o valor do estado telaAtual
+  const irParaSegundaTela = () => {
+    setTelaAtual('home');
+  };
+
+  // Função que volta para a tela inicial
+  const voltarParaHome = () => {
+    setTelaAtual ('home');
+  }
+
+  // Navegação sem biblioteca.
+  // Se telaAtual for "segunda", renderizamos o componente segundaTela.
+  //Note a passagem de props:
+  // - nome{nome} envia o nome digitado.
+  // aoVoltar={voltarParaHome} envie a função de voltar. 
+
+  if (telaAtual === 'segunda') {
+    return <SegundaTela nome={nome} aoVoltar={voltarParaHome} />;
+  }
+
   // return com JSX/TSX:Descrever a hierarquia visual da tala.
   return (
     // View é o container principal: ocupa a tela centraliza o conteudo (via estilos)
@@ -80,19 +108,8 @@ function App() {
       para mostrar que o toque funcionou (opcional nofluxo - a saudação na tela
       já atualiza ao digitar)} */}
       <View style={styles.espacoBotao}>
-        <Button
-          title="Mostrar saudação (Alerta)"
-          color="#2563eb"
-          onPress={() => {
-            Alert.alert(
-              'Olá',
-              nome.trim()
-                ? `prazer em te conhecer, ${nome.trim()}!`
-                : 'Digete um nome no campo acima',
- 
-            )
-          }}
-        />
+       <Button title="Ir para proxima tela"
+       color="#2563eb" onPress={irParaSegundaTela} />
       </View>
       <Text style={styles.saudacao}>Olá, {nome}</Text>
       <TouchableOpacity
@@ -121,14 +138,12 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
     marginBottom: 16,
     textAlign: 'center',
- 
   },
   texto: {
     fontSize: 16,
     color: '#333333',
     marginBottom: 16,
     textAlign: 'center',
- 
   },
   input: {
     width: '100%',
@@ -142,7 +157,6 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',//texto digitando escuro
     backgroundColor: '#ffffffff',
     marginBottom: 16,
- 
   },
   espacoBotao: {
     marginBottom: 20,
